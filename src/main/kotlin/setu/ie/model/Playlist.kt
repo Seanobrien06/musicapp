@@ -1,4 +1,5 @@
-package setu.ie
+package setu.ie.model
+
 
 
 data class Playlist(
