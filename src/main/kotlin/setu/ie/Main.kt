@@ -3,6 +3,7 @@ package setu.ie
 import setu.ie.model.Playlist
 import setu.ie.model.Song
 import setu.ie.service.PlaylistService
+import setu.ie.service.PlaylistSongService
 import setu.ie.service.SongService
 import setu.ie.utils.readNextInt
 import setu.ie.utils.readNextLine
@@ -10,6 +11,7 @@ import setu.ie.utils.validRange
 
 val songService = SongService()
 val playlistService = PlaylistService()
+val playlistSongService = PlaylistSongService()
 
 fun main() {
     runMenu()
@@ -146,6 +148,7 @@ fun deleteSong() {
     listSongs()
     val id = readNextInt("ID of song to delete: ")
     if (songService.deleteSong(id)) {
+        playlistSongService.removeLinksForSong(id)
         println("Deleted")
     } else {
         println("Not found")
@@ -164,6 +167,9 @@ fun playlistMenu(): Int {
         >|  2) List Playlists         |
         >|  3) Update a Playlist      |
         >|  4) Delete a Playlist      |
+        >|  5) Add Song to Playlist   |
+        >|  6) Remove Song from List  |
+        >|  7) View Songs in Playlist |
         >------------------------------
         >|  0) Back                   |
         >------------------------------
@@ -181,6 +187,9 @@ fun runPlaylistMenu() {
             2 -> listPlaylists()
             3 -> updatePlaylist()
             4 -> deletePlaylist()
+            5 -> addSongToPlaylist()
+            6 -> removeSongFromPlaylist()
+            7 -> viewSongsInPlaylist()
             0 -> println("Returning to main menu")
             else -> println("Invalid Option")
         }
@@ -226,8 +235,64 @@ fun deletePlaylist() {
     listPlaylists()
     val id = readNextInt("ID of playlist to delete: ")
     if (playlistService.deletePlaylist(id)) {
+        playlistSongService.removeLinksForPlaylist(id)
         println("Deleted")
     } else {
         println("Not found")
+    }
+}
+
+fun addSongToPlaylist() {
+    listPlaylists()
+    val playlistId = readNextInt("Playlist ID: ")
+    if (playlistService.findPlaylistById(playlistId) == null) {
+        println("Playlist not found")
+        return
+    }
+    listSongs()
+    val songId = readNextInt("Song ID: ")
+    if (songService.findSongById(songId) == null) {
+        println("Song not found")
+        return
+    }
+    if (playlistSongService.addSongToPlaylist(playlistId, songId)) {
+        println("Song added to playlist")
+    } else {
+        println("That song is already in this playlist")
+    }
+}
+
+fun removeSongFromPlaylist() {
+    listPlaylists()
+    val playlistId = readNextInt("Playlist ID: ")
+    if (playlistService.findPlaylistById(playlistId) == null) {
+        println("Playlist not found")
+        return
+    }
+    val songId = readNextInt("Song ID to remove: ")
+    if (playlistSongService.removeSongFromPlaylist(playlistId, songId)) {
+        println("Song removed from playlist")
+    } else {
+        println("That song is not in this playlist")
+    }
+}
+
+fun viewSongsInPlaylist() {
+    listPlaylists()
+    val playlistId = readNextInt("Playlist ID: ")
+    val playlist = playlistService.findPlaylistById(playlistId)
+    if (playlist == null) {
+        println("Playlist not found")
+        return
+    }
+    val songIds = playlistSongService.getSongIdsForPlaylist(playlistId)
+    if (songIds.isEmpty()) {
+        println("No songs in this playlist")
+        return
+    }
+    println("Songs in ${playlist.name}:")
+    songIds.forEach { songId ->
+        val song = songService.findSongById(songId)
+        if (song != null) println(song)
     }
 }
