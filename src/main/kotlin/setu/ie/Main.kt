@@ -1,16 +1,21 @@
 package setu.ie
 
+import setu.ie.model.Playlist
 import setu.ie.model.Song
+import setu.ie.service.PlaylistService
 import setu.ie.service.SongService
 import setu.ie.utils.readNextInt
 import setu.ie.utils.readNextLine
 import setu.ie.utils.validRange
 
 val songService = SongService()
+val playlistService = PlaylistService()
 
 fun main() {
     runMenu()
 }
+
+// -------------------------- MAIN MENU --------------------------
 
 fun mainMenu(): Int {
     print(
@@ -18,10 +23,8 @@ fun mainMenu(): Int {
         >------------------------------
         >|        Music Library       |
         >------------------------------
-        >|  1) Add a Song             |
-        >|  2) List Songs             |
-        >|  3) Update a Song          |
-        >|  4) Delete a Song          |
+        >|  1) Song Menu              |
+        >|  2) Playlist Menu          |
         >------------------------------
         >|  0) Exit                   |
         >------------------------------
@@ -35,11 +38,44 @@ fun runMenu() {
     do {
         input = mainMenu()
         when (input) {
+            1 -> runSongMenu()
+            2 -> runPlaylistMenu()
+            0 -> println("Exiting App")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+// -------------------------- SONGS --------------------------
+
+fun songMenu(): Int {
+    print(
+        """
+        >------------------------------
+        >|         Song Menu          |
+        >------------------------------
+        >|  1) Add a Song             |
+        >|  2) List Songs             |
+        >|  3) Update a Song          |
+        >|  4) Delete a Song          |
+        >------------------------------
+        >|  0) Back                   |
+        >------------------------------
+        > """.trimMargin(">"),
+    )
+    return readNextInt("==>> ")
+}
+
+fun runSongMenu() {
+    var input: Int
+    do {
+        input = songMenu()
+        when (input) {
             1 -> addSong()
             2 -> listSongs()
             3 -> updateSong()
             4 -> deleteSong()
-            0 -> println("Exiting App")
+            0 -> println("Returning to main menu")
             else -> println("Invalid Option")
         }
     } while (input != 0)
@@ -110,6 +146,86 @@ fun deleteSong() {
     listSongs()
     val id = readNextInt("ID of song to delete: ")
     if (songService.deleteSong(id)) {
+        println("Deleted")
+    } else {
+        println("Not found")
+    }
+}
+
+// -------------------------- PLAYLISTS --------------------------
+
+fun playlistMenu(): Int {
+    print(
+        """
+        >------------------------------
+        >|       Playlist Menu        |
+        >------------------------------
+        >|  1) Add a Playlist         |
+        >|  2) List Playlists         |
+        >|  3) Update a Playlist      |
+        >|  4) Delete a Playlist      |
+        >------------------------------
+        >|  0) Back                   |
+        >------------------------------
+        > """.trimMargin(">"),
+    )
+    return readNextInt("==>> ")
+}
+
+fun runPlaylistMenu() {
+    var input: Int
+    do {
+        input = playlistMenu()
+        when (input) {
+            1 -> addPlaylist()
+            2 -> listPlaylists()
+            3 -> updatePlaylist()
+            4 -> deletePlaylist()
+            0 -> println("Returning to main menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun addPlaylist() {
+    val name = readNextLine("Name: ")
+    val description = readNextLine("Description: ")
+
+    playlistService.addPlaylist(Playlist(0, name, description))
+    println("Playlist added")
+}
+
+fun listPlaylists() {
+    val playlists = playlistService.getPlaylists()
+    if (playlists.isEmpty()) {
+        println("No playlists stored")
+    } else {
+        playlists.forEach { println(it) }
+        println("There are ${playlistService.numberOfPlaylists()} playlists")
+    }
+}
+
+fun updatePlaylist() {
+    listPlaylists()
+    val id = readNextInt("ID of playlist to update: ")
+    if (playlistService.findPlaylistById(id) == null) {
+        println("Playlist not found")
+        return
+    }
+    val name = readNextLine("Name: ")
+    val description = readNextLine("Description: ")
+
+    if (playlistService.updatePlaylist(id, Playlist(id, name, description))) {
+        println("Updated")
+    } else {
+        println("Not found")
+    }
+}
+
+fun deletePlaylist() {
+    listPlaylists()
+    val id = readNextInt("ID of playlist to delete: ")
+    if (playlistService.deletePlaylist(id)) {
         println("Deleted")
     } else {
         println("Not found")
