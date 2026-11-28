@@ -1,10 +1,9 @@
 package setu.ie.model
 
-
-
 data class Playlist(
-    val id: Int,
-    var name: String,
-    var description: String,
-    val songIds: MutableList<Int> = mutableListOf()
-)
+    var id: Int = 0,
+    var name: String = "",
+    var description: String = "",
+) {
+    override fun toString(): String = "($id) $name - $description"
+}
