@@ -33,4 +33,11 @@ class SongService {
     fun deleteSong(id: Int): Boolean = songs.removeIf { it.id == id }
 
     fun numberOfSongs() = songs.size
+
+    fun searchSongs(text: String): List<Song> =
+        songs.filter { it.title.contains(text, ignoreCase = true) || it.artist.contains(text, ignoreCase = true) }
+
+    fun getSongsByGenre(genre: String): List<Song> = songs.filter { it.genre.equals(genre, ignoreCase = true) }
+
+    fun getSongsByYear(year: Int): List<Song> = songs.filter { it.year == year }
 }

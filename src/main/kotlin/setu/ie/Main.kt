@@ -4,6 +4,7 @@ import setu.ie.model.Playlist
 import setu.ie.model.Song
 import setu.ie.service.PlaylistService
 import setu.ie.service.PlaylistSongService
+import setu.ie.service.ReportService
 import setu.ie.service.SongService
 import setu.ie.utils.readNextInt
 import setu.ie.utils.readNextLine
@@ -12,6 +13,7 @@ import setu.ie.utils.validRange
 val songService = SongService()
 val playlistService = PlaylistService()
 val playlistSongService = PlaylistSongService()
+val reportService = ReportService(songService, playlistService, playlistSongService)
 
 fun main() {
     runMenu()
@@ -27,6 +29,7 @@ fun mainMenu(): Int {
         >------------------------------
         >|  1) Song Menu              |
         >|  2) Playlist Menu          |
+        >|  3) Reports and Search     |
         >------------------------------
         >|  0) Exit                   |
         >------------------------------
@@ -42,6 +45,7 @@ fun runMenu() {
         when (input) {
             1 -> runSongMenu()
             2 -> runPlaylistMenu()
+            3 -> runReportMenu()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -294,5 +298,105 @@ fun viewSongsInPlaylist() {
     songIds.forEach { songId ->
         val song = songService.findSongById(songId)
         if (song != null) println(song)
+    }
+}
+
+// -------------------------- REPORTS & SEARCH --------------------------
+
+fun reportMenu(): Int {
+    print(
+        """
+        >------------------------------
+        >|     Reports and Search     |
+        >------------------------------
+        >|  1) Search Songs           |
+        >|  2) Filter Songs by Genre  |
+        >|  3) Filter Songs by Year   |
+        >|  4) Songs in No Playlist   |
+        >|  5) Playlists for a Song   |
+        >|  6) Playlist Duration      |
+        >|  7) Longest Playlist       |
+        >------------------------------
+        >|  0) Back                   |
+        >------------------------------
+        > """.trimMargin(">"),
+    )
+    return readNextInt("==>> ")
+}
+
+fun runReportMenu() {
+    var input: Int
+    do {
+        input = reportMenu()
+        when (input) {
+            1 -> searchSongs()
+            2 -> filterSongsByGenre()
+            3 -> filterSongsByYear()
+            4 -> printSongs(reportService.songsNotInAnyPlaylist())
+            5 -> playlistsForSong()
+            6 -> playlistDuration()
+            7 -> longestPlaylist()
+            0 -> println("Returning to main menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun printSongs(songs: List<Song>) {
+    if (songs.isEmpty()) {
+        println("No songs found")
+    } else {
+        songs.forEach { println(it) }
+    }
+}
+
+fun formatDuration(seconds: Int): String = "${seconds / 60}:${"%02d".format(seconds % 60)}"
+
+fun searchSongs() {
+    val text = readNextLine("Search title or artist: ")
+    printSongs(songService.searchSongs(text))
+}
+
+fun filterSongsByGenre() {
+    val genre = readNextLine("Genre: ")
+    printSongs(songService.getSongsByGenre(genre))
+}
+
+fun filterSongsByYear() {
+    val year = readNextInt("Year: ")
+    printSongs(songService.getSongsByYear(year))
+}
+
+fun playlistsForSong() {
+    listSongs()
+    val songId = readNextInt("Song ID: ")
+    if (songService.findSongById(songId) == null) {
+        println("Song not found")
+        return
+    }
+    val playlists = reportService.playlistsForSong(songId)
+    if (playlists.isEmpty()) {
+        println("That song is not in any playlist")
+    } else {
+        playlists.forEach { println(it) }
+    }
+}
+
+fun playlistDuration() {
+    listPlaylists()
+    val playlistId = readNextInt("Playlist ID: ")
+    if (playlistService.findPlaylistById(playlistId) == null) {
+        println("Playlist not found")
+        return
+    }
+    println("Total length: ${formatDuration(reportService.playlistDurationSeconds(playlistId))}")
+}
+
+fun longestPlaylist() {
+    val playlist = reportService.longestPlaylist()
+    if (playlist == null) {
+        println("No playlists stored")
+    } else {
+        println("Longest playlist: $playlist (${formatDuration(reportService.playlistDurationSeconds(playlist.id))})")
     }
 }
