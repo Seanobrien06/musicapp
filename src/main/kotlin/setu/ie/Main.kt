@@ -2,6 +2,7 @@ package setu.ie
 
 import setu.ie.model.Playlist
 import setu.ie.model.Song
+import setu.ie.service.PlayService
 import setu.ie.service.PlaylistService
 import setu.ie.service.PlaylistSongService
 import setu.ie.service.ReportService
@@ -13,6 +14,7 @@ import setu.ie.utils.validRange
 val songService = SongService()
 val playlistService = PlaylistService()
 val playlistSongService = PlaylistSongService()
+val playService = PlayService()
 val reportService = ReportService(songService, playlistService, playlistSongService)
 
 fun main() {
@@ -30,6 +32,7 @@ fun mainMenu(): Int {
         >|  1) Song Menu              |
         >|  2) Playlist Menu          |
         >|  3) Reports and Search     |
+        >|  4) Play Menu              |
         >------------------------------
         >|  0) Exit                   |
         >------------------------------
@@ -46,6 +49,7 @@ fun runMenu() {
             1 -> runSongMenu()
             2 -> runPlaylistMenu()
             3 -> runReportMenu()
+            4 -> runPlayMenu()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -153,6 +157,7 @@ fun deleteSong() {
     val id = readNextInt("ID of song to delete: ")
     if (songService.deleteSong(id)) {
         playlistSongService.removeLinksForSong(id)
+        playService.removePlaysForSong(id)
         println("Deleted")
     } else {
         println("Not found")
@@ -398,5 +403,98 @@ fun longestPlaylist() {
         println("No playlists stored")
     } else {
         println("Longest playlist: $playlist (${formatDuration(reportService.playlistDurationSeconds(playlist.id))})")
+    }
+}
+
+// -------------------------- PLAY TRACKING --------------------------
+
+fun playMenu(): Int {
+    print(
+        """
+        >------------------------------
+        >|         Play Menu          |
+        >------------------------------
+        >|  1) Play a Song            |
+        >|  2) Song Play Stats        |
+        >|  3) Most Played Songs      |
+        >------------------------------
+        >|  0) Back                   |
+        >------------------------------
+        > """.trimMargin(">"),
+    )
+    return readNextInt("==>> ")
+}
+
+fun runPlayMenu() {
+    var input: Int
+    do {
+        input = playMenu()
+        when (input) {
+            1 -> playSong()
+            2 -> songPlayStats()
+            3 -> mostPlayedSongs()
+            0 -> println("Returning to main menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun readValidPercent(): Int {
+    var percent: Int
+    do {
+        percent = readNextInt("How much of the song did you listen to (0-100%): ")
+        if (!validRange(percent, 0, 100)) println("Invalid percentage, please try again.")
+    } while (!validRange(percent, 0, 100))
+    return percent
+}
+
+fun playSong() {
+    listSongs()
+    val songId = readNextInt("ID of song to play: ")
+    val song = songService.findSongById(songId)
+    if (song == null) {
+        println("Song not found")
+        return
+    }
+    val percent = readValidPercent()
+    if (playService.recordPlay(songId, percent)) {
+        val result = if (percent == 100) "finished" else "not finished"
+        println("Play recorded for ${song.title} ($percent%, $result)")
+    } else {
+        println("Could not record play")
+    }
+}
+
+fun songPlayStats() {
+    listSongs()
+    val songId = readNextInt("Song ID: ")
+    val song = songService.findSongById(songId)
+    if (song == null) {
+        println("Song not found")
+        return
+    }
+    val count = playService.playCount(songId)
+    if (count == 0) {
+        println("${song.title} has not been played yet")
+        return
+    }
+    println("Stats for ${song.title}:")
+    println("  Plays: $count")
+    println("  Finished: ${playService.finishedCount(songId)}")
+    println("  Average listened: ${"%.1f".format(playService.averagePercent(songId))}%")
+}
+
+fun mostPlayedSongs() {
+    val songIds = playService.mostPlayedSongIds()
+    if (songIds.isEmpty()) {
+        println("No plays recorded yet")
+        return
+    }
+    songIds.forEach { songId ->
+        val song = songService.findSongById(songId)
+        if (song != null) {
+            val count = playService.playCount(songId)
+            println("${song.title} - $count ${if (count == 1) "play" else "plays"}")
+        }
     }
 }
