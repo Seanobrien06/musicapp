@@ -81,4 +81,25 @@ class SongServiceTest {
         songService.addSong(sampleSong("Three"))
         assertEquals(listOf(1, 3), songService.getSongs().map { it.id })
     }
+
+    @Test
+    fun `searchSongs matches title or artist ignoring case`() {
+        songService.addSong(Song(0, "Blue Moon", "Sinatra", "Album", 1960, 180, "jazz"))
+        songService.addSong(Song(0, "Other", "Moon Band", "Album", 1990, 200, "rock"))
+        songService.addSong(Song(0, "Nothing", "Nobody", "Album", 2000, 200, "pop"))
+        assertEquals(2, songService.searchSongs("MOON").size)
+    }
+
+    @Test
+    fun `getSongsByGenre only returns that genre`() {
+        songService.addSong(sampleSong("One"))
+        songService.addSong(Song(0, "Two", "Artist", "Album", 2000, 200, "pop"))
+        assertEquals(listOf("One"), songService.getSongsByGenre("ROCK").map { it.title })
+    }
+
+    @Test
+    fun `getSongsByYear returns an empty list when nothing matches`() {
+        songService.addSong(sampleSong())
+        assertTrue(songService.getSongsByYear(1900).isEmpty())
+    }
 }
