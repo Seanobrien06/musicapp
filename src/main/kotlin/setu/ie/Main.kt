@@ -18,6 +18,7 @@ val playService = PlayService()
 val reportService = ReportService(songService, playlistService, playlistSongService)
 
 fun main() {
+    loadSampleData()
     runMenu()
 }
 
@@ -497,4 +498,31 @@ fun mostPlayedSongs() {
             println("${song.title} - $count ${if (count == 1) "play" else "plays"}")
         }
     }
+}
+
+// -------------------------- SAMPLE DATA --------------------------
+
+fun loadSampleData() {
+    songService.addSong(Song(0, "Blinding Lights", "The Weeknd", "After Hours", 2020, 200, "Pop"))
+    songService.addSong(Song(0, "Bohemian Rhapsody", "Queen", "A Night at the Opera", 1975, 354, "Rock"))
+    songService.addSong(Song(0, "Smells Like Teen Spirit", "Nirvana", "Nevermind", 1991, 301, "Rock"))
+    songService.addSong(Song(0, "Billie Jean", "Michael Jackson", "Thriller", 1982, 294, "Pop"))
+    songService.addSong(Song(0, "Lose Yourself", "Eminem", "8 Mile", 2002, 326, "Hip-Hop"))
+    songService.addSong(Song(0, "Hotel California", "Eagles", "Hotel California", 1976, 391, "Rock"))
+
+    playlistService.addPlaylist(Playlist(0, "Gym Mix", "High energy tracks"))
+    playlistService.addPlaylist(Playlist(0, "Road Trip", "Songs for long drives"))
+
+    playlistSongService.addSongToPlaylist(1, 1)
+    playlistSongService.addSongToPlaylist(1, 5)
+    playlistSongService.addSongToPlaylist(1, 3)
+    playlistSongService.addSongToPlaylist(2, 2)
+    playlistSongService.addSongToPlaylist(2, 6)
+    playlistSongService.addSongToPlaylist(2, 1)
+
+    playService.recordPlay(1, 100)
+    playService.recordPlay(1, 60)
+    playService.recordPlay(2, 100)
+    playService.recordPlay(5, 35)
+    playService.recordPlay(3, 100)
 }
