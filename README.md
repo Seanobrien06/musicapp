@@ -1,6 +1,6 @@
-
 # MusicApp
-A Kotlin console application for managing a music library. Create songs and playlists, add songs to playlists, and search and report on your collection.
+
+A Kotlin console application for managing a music library. You can create songs and playlists, add songs to playlists, search and filter your collection, view reports, and track how much of each song you listen to.
 
 ## Features
 
@@ -19,7 +19,8 @@ Requires JDK 21.
 2. Move into the folder: `cd musicapp`
 3. Run the app: `./gradlew run`
 4. Use the main menu by typing the number of an option: 1 Song menu, 2 Playlist menu, 3 Reports and search, 4 Play menu, 0 Exit.
-   The app starts with sample songs, playlists and plays loaded so you can try it straight away. Data is held in memory, so any changes are lost when the app closes.
+
+The app starts with sample songs, playlists and plays loaded so you can try it straight away. Data is held in memory, so any changes are lost when the app closes.
 
 ## Tests
 
@@ -50,4 +51,3 @@ A GitHub Actions workflow (`.github/workflows/build.yml`) runs on every push to 
 ## Development process
 
 Each feature was planned as a GitHub issue, built on its own branch, and merged through a pull request that closes the issue and has to pass the CI build. Progress is tagged as releases from v0.1.0 (project structure) to v1.0.0 (play tracking).
-
